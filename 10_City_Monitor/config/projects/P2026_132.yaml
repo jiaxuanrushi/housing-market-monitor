@@ -1,0 +1,35 @@
+# 地块测算参数卡｜P(2026)132 号（光谷四路以西）—— 示例模板
+# 土地数据来自官方成交公示；产品与售价为「同板块对标 091」的示例假设，待调研校准
+plot:
+  id: P(2026)132号
+  name: 光谷四路 132 号地块
+  district: 东湖高新区
+  location: 三星巷以南、光谷四路以西
+  transaction_date: "2026-11-24"
+  developer: 武汉兆悦茂房地产开发有限公司（建发·金茂联合体）
+  land_area: 49073
+  gfa: 73610
+  land_price_wan: 54510
+  start_price_wan: 48510
+  data_source: ["中国土地市场网成交公示（2026-11-24）", "房天下 https://wuhan.newhouse.fang.com/2026-11-24/55266297.htm"]
+
+cost: {build_unit: 4500, other_unit: 1500, mkt_rate: 0.05, vat_rate: 0.05, lvt_rate: 0.02, cit_rate: 0.25}
+finance: {equity_ratio: 0.40, loan_rate: 0.045, disc_rate: 0.08}
+timeline:
+  start_constr: 1
+  top_out: 20
+  complete: 28
+  sales_months: 24
+  start_presale: 21
+  start_cash: 31
+  delay: 3
+  dp_ratio: 0.40
+  mortgage_ratio: 0.60
+  T: 60
+  sales_curve: [5, 7, 8, 9, 9, 8, 7, 6, 5, 4.5, 4, 3.5, 3, 3, 3, 2.5, 2.5, 2.5, 2, 2, 1.5, 1.5, 1.5, 1]
+  build_curve: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1.5, 1, 0.5]
+products:
+  - {name: 洋房A（三房）, area: 115, units: 243, price: 21000}
+  - {name: 洋房B（四房）, area: 143, units: 172, price: 22000}
+  - {name: 叠拼/大平层C, area: 175, units: 99, price: 23500}
+assumption_note: 与 091 同板块（相距约 1 公里），采用与 091 相同的产品结构与售价假设（加权 21,970 元/㎡），用于横向比选。

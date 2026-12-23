@@ -1,0 +1,23 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ---- 临时文件（LibreOffice 转换临时目录 / 原始未重算模型）----
+_lo_tmp/
+_model_raw.xlsx
+
+# ---- 大体积原始网页快照（可用 `python run_all.py --online` 重新采集；processed 与 db 已入库）----
+10_City_Monitor/data/raw/
+
+# ---- 系统 / 编辑器 ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ---- 打包产物 ----
+*.zip

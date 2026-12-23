@@ -1,0 +1,105 @@
+# =====================================================================
+# 城市行情监测｜数据源与城市配置（config/sources.yaml）
+# ---------------------------------------------------------------------
+# 迁移到其他城市：复制本文件为 sources_<city>.yaml，只改 city 段与各
+# 数据源 URL / 解析参数；所有脚本通过 --config 读取，不含城市硬编码。
+# =====================================================================
+
+city:
+  code: wuhan
+  name: 武汉市
+  adcode: "420100"
+  province: 湖北省
+  start: "2024-01"          # 分析起始月
+  latest: "2026-11"         # 本期数据截止月（月度看板/季报口径）
+  quarter: "2026Q4"         # 本期研判季度
+
+paths:
+  # 相对 10_City_Monitor/ 目录
+  clean_dir: ../02_Clean_Data
+  chart_dir: ../07_Charts
+  report_dir: ../08_Report
+  raw_dir: data/raw
+  processed_dir: data/processed
+  output_dir: output
+  db: data/wuhan_market.db
+
+sources:
+  # ------------------------------------------------------------------
+  # 1) 存量数据：住宅月度成交、土地成交（上一阶段已采集清洗，直接入仓）
+  # ------------------------------------------------------------------
+  housing_monthly:
+    name: 武汉市住房和城市更新局·商品住房成交月度统计
+    type: local_csv
+    csv: ../02_Clean_Data/housing_monthly.csv
+    total_csv: ../02_Clean_Data/city_monthly_total.csv
+    key: [month, district]
+    incremental:
+      column_url: https://zgj.wuhan.gov.cn/xxgk/xxgkml/sjfb/spzfxysydjcjb/
+      history_csv: ../01_Raw_Data/sources_housing.csv
+      title_keywords: 成交
+      month_pattern: "20\\d{2}年\\d{1,2}月"
+  land_transactions:
+    name: 武汉市自然资源和城乡建设局·土地成交信息表 + 中国土地市场网成交公示
+    type: local_csv
+    csv: ../02_Clean_Data/land_transactions.csv
+    key: [land_id]
+
+  # ------------------------------------------------------------------
+  # 2) 宏观月度：国家统计局 70 城房价指数（武汉）
+  # ------------------------------------------------------------------
+  nbs_70city:
+    name: 国家统计局·70个大中城市商品住宅销售价格变动情况
+    type: nbs_list
+    list_url: https://www.stats.gov.cn/sj/zxfb/
+    list_page_pattern: "index_{page}.html"
+    title_pattern: "70个大中城市商品住宅销售价格变动情况"
+    target_city: 武汉
+    since: "2024-10"
+    max_pages: 32
+    parsed_csv: macro_70city_wuhan.csv
+
+  # ------------------------------------------------------------------
+  # 3) 宏观月度：国家统计局 全国房地产市场基本情况
+  # ------------------------------------------------------------------
+  nbs_national:
+    name: 国家统计局·全国房地产市场基本情况
+    type: nbs_list
+    list_url: https://www.stats.gov.cn/sj/zxfb/
+    list_page_pattern: "index_{page}.html"
+    title_pattern: "全国房地产市场基本情况"
+    since: "2024-12"
+    max_pages: 32
+    parsed_csv: macro_national_monthly.csv
+
+  # ------------------------------------------------------------------
+  # 4) 利率：中国人民银行 LPR 公告
+  # ------------------------------------------------------------------
+  lpr:
+    name: 中国人民银行·贷款市场报价利率（LPR）公告
+    type: pbc_lpr
+    column_url: http://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/3876551/index.html
+    page_pattern: "index_{page}.html"
+    since: "2024-12"
+    max_pages: 6
+    parsed_csv: macro_lpr.csv
+
+  # ------------------------------------------------------------------
+  # 5) 宏观年度：武汉市统计局 国民经济和社会发展统计公报
+  # ------------------------------------------------------------------
+  wuhan_annual:
+    name: 武汉市统计局·国民经济和社会发展统计公报
+    type: wuhan_bulletin
+    list_url: https://tjj.wuhan.gov.cn/tjfw/tjgb/
+    title_pattern: "武汉市国民经济和社会发展统计公报"
+    since_year: 2022
+    parsed_csv: macro_wuhan_annual.csv
+
+  # ------------------------------------------------------------------
+  # 6) 政策事件库（人工核编，附来源链接；每月复盘时补充）
+  # ------------------------------------------------------------------
+  policy_events:
+    name: 政策与重大事件时间轴
+    type: local_csv
+    csv: config/policy_events.csv
+    date_col: event_date

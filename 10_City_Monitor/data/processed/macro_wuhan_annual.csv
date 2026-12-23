@@ -1,0 +1,5 @@
+﻿year,gdp_yi,gdp_growth_pct,gdp_per_capita_yuan,population_wan,urbanization_pct,income_yuan,income_growth_pct,re_invest_growth_pct,re_invest_resi_growth_pct,new_start_wm,new_start_growth_pct,completed_wm,industry_structure,general_budget_revenue_yi,source_url
+2022,18866.43,4.0,137772.0,1373.9,84.66,58449.0,5.7,5.5,,,,1030.85,,1504.74,https://tjj.wuhan.gov.cn/tjfw/tjgb/202303/t20230330_2177979.shtml
+2023,20011.65,5.7,145471.0,1377.4,84.79,57105.0,5.8,2.5,6.4,,,1110.5,,1601.2,https://tjj.wuhan.gov.cn/tjfw/tjgb/202404/t20240405_2384677.shtml
+2024,21106.23,5.2,153037.0,1380.91,85.0,59732.0,4.6,-3.3,-9.7,,,936.89,2.4:31.2:66.4,1667.31,https://tjj.wuhan.gov.cn/tjfw/tjgb/202503/t20250327_2558447.shtml
+2025,22147.35,5.6,,1386.19,85.22,62530.0,4.7,-4.1,-5.4,1234.37,13.1,935.65,2.2:29.7:68.1,1743.06,https://tjj.wuhan.gov.cn/tjfw/tjgb/202604/t20260408_2750693.shtml

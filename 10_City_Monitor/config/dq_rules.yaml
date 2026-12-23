@@ -1,0 +1,123 @@
+# =====================================================================
+# 数据契约（config/dq_rules.yaml）——由 warehouse/dq_check.py 读取并执行
+# 规则类型：
+#   pk_unique / not_null / non_negative / range / allowed_values /
+#   coverage / row_count / completeness / sum_equals_other /
+#   mom_outlier / compare / recompute_ratio
+# 每个规则输出 PASS / WARN / FAIL，写入 output/数据质量检查报告.md 与库表 dq_results
+# =====================================================================
+datasets:
+
+  # ------------------------------------------------------------------ 住宅月度成交（分区）
+  housing_monthly:
+    path: ../02_Clean_Data/housing_monthly.csv
+    label: 住宅月度成交（16区）
+    pk_unique: [month, district]
+    required: [month, district, housing_units, housing_area, total_units, total_area]
+    non_negative: [housing_units, housing_area, office_area, commercial_area, other_area, total_units, total_area]
+    ranges:
+      housing_area: [0, 3000000]
+      total_area: [0, 5000000]
+    allowed_values:
+      district: from_dim_region
+    coverage: {time_col: month, start: "2024-01", end: "2026-11"}
+    row_count: {min: 530, max: 600}
+    checks:
+      - {type: sum_equals_other, name: "分区合计 = 全市合计（商品住房面积）", left: housing_area,
+         right_path: ../02_Clean_Data/city_monthly_total.csv, right: housing_area, by: month, tol: 0.01}
+      - {type: sum_equals_other, name: "分区合计 = 全市合计（商品住房套数）", left: housing_units,
+         right_path: ../02_Clean_Data/city_monthly_total.csv, right: housing_units, by: month, tol: 0}
+      - {type: sum_equals_other, name: "分区合计 = 全市合计（商品房总面积）", left: total_area,
+         right_path: ../02_Clean_Data/city_monthly_total.csv, right: total_area, by: month, tol: 0.01}
+      - {type: mom_outlier, name: "分区面积环比异常（|环比|>300%）", col: housing_area, group: district, time: month, threshold: 3.0}
+      - {type: non_negative_strict, name: "商品住房面积 > 0", col: housing_area}
+
+  # ------------------------------------------------------------------ 土地成交
+  land_transactions:
+    path: ../02_Clean_Data/land_transactions.csv
+    label: 土地成交（含住宅/非住宅）
+    pk_unique: [land_id]
+    required: [land_id, district, is_residential, transaction_price]
+    non_negative: [land_area, planned_gfa, starting_price, transaction_price, floor_price]
+    ranges:
+      is_residential: [0, 1]
+      premium_rate: [-1, 200]
+    allowed_values:
+      is_residential: [0, 1]
+      district: from_dim_region
+    row_count: {min: 330, max: 400}
+    checks:
+      - {type: completeness, name: "含住宅地块楼面价/规划建面完整度", subset: "is_residential == 1", col: planned_gfa, min_pct: 0.80}
+      - {type: recompute_ratio, name: "楼面价复算 = 成交价×10000÷规划建面（误差≤1%）",
+         a: floor_price, b: transaction_price, factor: 10000, c: planned_gfa, tol_pct: 0.01, subset: "is_residential == 1"}
+
+  # ------------------------------------------------------------------ 70城房价指数（武汉）
+  macro_70city_wuhan:
+    path: data/processed/macro_70city_wuhan.csv
+    label: 70个大中城市房价指数·武汉
+    pk_unique: [period]
+    required: [period, new_mom, new_yoy, second_mom, second_yoy]
+    ranges:
+      new_mom: [90, 110]
+      new_yoy: [80, 130]
+      second_mom: [90, 110]
+      second_yoy: [70, 130]
+    coverage: {time_col: period, start: "2024-10", end: "2026-11"}
+    row_count: {min: 26, max: 30}
+    checks:
+      - {type: completeness, name: "1—N月平均列（1月发布无此列，允许缺失）", col: new_ytd, min_pct: 0.90}
+
+  # ------------------------------------------------------------------ 全国房地产市场
+  macro_national_monthly:
+    path: data/processed/macro_national_monthly.csv
+    label: 全国房地产市场基本情况
+    pk_unique: [period]
+    required: [period, invest_yi, invest_yoy, sales_area_wm, sales_area_yoy, sales_amt_yi, sales_amt_yoy]
+    non_negative: [invest_yi, sales_area_wm, sales_amt_yi, new_start_wm, completed_wm, inventory_wm]
+    ranges:
+      invest_yoy: [-80, 50]
+      sales_area_yoy: [-80, 50]
+      sales_amt_yoy: [-80, 80]
+    coverage: {time_col: period, start: "2024-12", end: "2026-11"}
+    row_count: {min: 22, max: 26}
+    checks:
+      - {type: completeness, name: "核心字段完整度（≥95%）", col: sales_area_yoy, min_pct: 0.95}
+      - {type: completeness, name: "中部地区销售字段完整度", col: central_sales_area_yoy, min_pct: 0.90}
+
+  # ------------------------------------------------------------------ LPR
+  macro_lpr:
+    path: data/processed/macro_lpr.csv
+    label: LPR 月度报价
+    pk_unique: [period]
+    required: [date, period, lpr_1y, lpr_5y]
+    ranges:
+      lpr_1y: [1, 6]
+      lpr_5y: [1, 6]
+    coverage: {time_col: period, start: "2024-12", end: "2026-11"}
+    row_count: {min: 24, max: 30}
+    checks:
+      - {type: compare, name: "5年期以上LPR ≥ 1年期LPR", left: lpr_5y, op: ">=", right: lpr_1y}
+      - {type: max_jump, name: "LPR 单月变动幅度 ≤ 50bp", col: lpr_5y, max_abs: 0.5}
+
+  # ------------------------------------------------------------------ 武汉年度公报
+  macro_wuhan_annual:
+    path: data/processed/macro_wuhan_annual.csv
+    label: 武汉统计公报年度指标
+    pk_unique: [year]
+    required: [year, gdp_yi, population_wan, income_yuan, income_growth_pct]
+    non_negative: [gdp_yi, population_wan, income_yuan, completed_wm]
+    ranges:
+      gdp_growth_pct: [0, 15]
+      income_growth_pct: [0, 15]
+    row_count: {min: 4, max: 6}
+    checks:
+      - {type: completeness, name: "城镇化率完整度（2022—2023年公报表述不一致）", col: urbanization_pct, min_pct: 0.75}
+
+  # ------------------------------------------------------------------ 指标长表 fact_metrics
+  fact_metrics:
+    path: data/wuhan_market.db::fact_metrics
+    label: 指标长表 fact_metrics
+    pk_unique: [period, region_code, metric]
+    required: [period, region_code, metric, value, unit]
+    non_negative: []
+    row_count: {min: 500, max: 5000}

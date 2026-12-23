@@ -1,0 +1,35 @@
+# 地块测算参数卡｜P(2026)063 号（光谷步行街片区）—— 示例模板
+# 土地数据来自官方成交信息表；高层产品、售价与建安为示例假设，待调研校准
+plot:
+  id: P(2026)063号
+  name: 光谷步行街 063 号地块
+  district: 东湖高新区
+  location: 步行街南路以南、加阳路以东、康桥街以北
+  transaction_date: "2026-08-21"
+  developer: 深圳市汉成盛泽置业有限公司
+  land_area: 23317.36
+  gfa: 50400
+  land_price_wan: 74280
+  start_price_wan: 49880
+  data_source: ["官方成交信息表（2026-08-21）"]
+
+cost: {build_unit: 4800, other_unit: 1500, mkt_rate: 0.05, vat_rate: 0.05, lvt_rate: 0.02, cit_rate: 0.25}
+finance: {equity_ratio: 0.40, loan_rate: 0.045, disc_rate: 0.08}
+timeline:
+  start_constr: 1
+  top_out: 20
+  complete: 28
+  sales_months: 24
+  start_presale: 21
+  start_cash: 31
+  delay: 3
+  dp_ratio: 0.40
+  mortgage_ratio: 0.60
+  T: 60
+  sales_curve: [5, 7, 8, 9, 9, 8, 7, 6, 5, 4.5, 4, 3.5, 3, 3, 3, 2.5, 2.5, 2.5, 2, 2, 1.5, 1.5, 1.5, 1]
+  build_curve: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1.5, 1, 0.5]
+products:
+  - {name: 高层A（三房）, area: 105, units: 200, price: 25500}
+  - {name: 高层B（四房）, area: 135, units: 130, price: 27000}
+  - {name: 高层C（大平层）, area: 165, units: 56, price: 29500}
+assumption_note: 容积率 2.16，按高层产品假设（建安 4,800 元/㎡）；加权售价 26,824 元/㎡ 为示例假设，需以在售竞品调研校准。

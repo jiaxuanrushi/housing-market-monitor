@@ -1,0 +1,45 @@
+# =====================================================================
+# 指标口径字典（config/indicators.yaml）
+# 由 warehouse/build_warehouse.py 写入 dim_metric；由 analysis/indicators.py 计算并写入 fact_metrics
+# 迁移到其他城市：指标口径不变，只需改数据源；如需增减指标在此登记即可
+# =====================================================================
+metrics:
+  # ---------------- 全市 · 需求 ----------------
+  - {metric: city_housing_area_wm, name_cn: 商品住房成交面积, unit: 万㎡, category: 需求, description: 当月全市商品住房成交面积（官方月度统计）}
+  - {metric: city_housing_units, name_cn: 商品住房成交套数, unit: 套, category: 需求, description: 当月全市商品住房成交套数}
+  - {metric: city_housing_area_yoy, name_cn: 商品住房成交面积同比, unit: "%", category: 需求, description: 当月成交面积较上年同月增速}
+  - {metric: city_housing_area_ytd_yoy, name_cn: 商品住房成交面积累计同比, unit: "%", category: 需求, description: 当年 1—当月累计成交面积较上年同期增速（与全国 1—N 月口径一致）}
+  - {metric: city_housing_area_mom, name_cn: 商品住房成交面积环比, unit: "%", category: 需求, description: 当月成交面积较上月增速}
+  - {metric: city_housing_area_ma3, name_cn: 商品住房成交面积3月移动平均, unit: 万㎡, category: 需求, description: 当月及前两月成交面积均值，平滑月度波动}
+  - {metric: city_avg_area, name_cn: 套均成交面积, unit: ㎡, category: 需求, description: 商品住房成交面积 ÷ 成交套数，衡量改善化程度}
+  - {metric: city_housing_share_of_total, name_cn: 商品住房占商品房成交面积比重, unit: "%", category: 需求, description: 商品住房成交面积 ÷ 商品房成交总面积}
+  # ---------------- 全市 · 土地 ----------------
+  - {metric: city_land_res_count, name_cn: 含住宅用地成交宗数, unit: 宗, category: 土地, description: 当月成交的含住宅用途用地宗数}
+  - {metric: city_land_res_gfa_wm, name_cn: 含住宅用地成交规划建面, unit: 万㎡, category: 土地, description: 当月含住宅用地成交计容建面}
+  - {metric: city_land_res_amount_yi, name_cn: 含住宅用地成交金额, unit: 亿元, category: 土地, description: 当月含住宅用地成交总价}
+  - {metric: city_land_res_avg_floor, name_cn: 含住宅用地加权楼面价, unit: 元/㎡, category: 土地, description: 当月含住宅用地成交金额 ÷ 规划建面}
+  - {metric: city_land_premium_count, name_cn: 溢价成交宗数, unit: 宗, category: 土地, description: 当月溢价率>0 的含住宅用地宗数}
+  - {metric: city_land_premium_share, name_cn: 溢价宗数占比, unit: "%", category: 土地, description: 溢价宗数 ÷ 含住宅用地成交宗数}
+  - {metric: city_land_premium_avg, name_cn: 溢价地块平均溢价率, unit: "%", category: 土地, description: 溢价地块溢价率的算术平均}
+  - {metric: city_land_gfa_coverage, name_cn: 含住宅用地规划建面覆盖率, unit: "%", category: 土地, description: 有规划建面的成交宗数 ÷ 含住宅用地成交宗数（补录地块可能缺规划建面）}
+  - {metric: city_land_gfa_12m_wm, name_cn: 近12月含住宅用地成交建面, unit: 万㎡, category: 供给, description: 滚动12个月含住宅用地成交规划建面（未来供应的领先指标）}
+  - {metric: city_land_amount_12m_yi, name_cn: 近12月含住宅用地成交金额, unit: 亿元, category: 供给, description: 滚动12个月含住宅用地成交金额}
+  - {metric: city_supply_pipeline_ratio, name_cn: 潜在供应比, unit: 倍, category: 供给, description: 近12月含住宅用地成交建面 ÷ 近12月商品住房成交面积（>1 表示未来供应压力大）}
+  # ---------------- 全市 · 价格（70城指数） ----------------
+  - {metric: city_new_price_mom, name_cn: 新建商品住宅价格指数（环比）, unit: 上月=100, category: 价格, description: 国家统计局70城指数·武汉}
+  - {metric: city_new_price_yoy, name_cn: 新建商品住宅价格指数（同比）, unit: 上年同月=100, category: 价格, description: 国家统计局70城指数·武汉}
+  - {metric: city_second_price_mom, name_cn: 二手住宅价格指数（环比）, unit: 上月=100, category: 价格, description: 国家统计局70城指数·武汉}
+  - {metric: city_second_price_yoy, name_cn: 二手住宅价格指数（同比）, unit: 上年同月=100, category: 价格, description: 国家统计局70城指数·武汉}
+  # ---------------- 宏观 ----------------
+  - {metric: national_sales_area_yoy, name_cn: 全国新建商品房销售面积同比（累计）, unit: "%", category: 宏观, description: 国家统计局全国房地产市场基本情况}
+  - {metric: national_invest_yoy, name_cn: 全国房地产开发投资同比（累计）, unit: "%", category: 宏观, description: 国家统计局全国房地产市场基本情况}
+  - {metric: national_new_start_yoy, name_cn: 全国房屋新开工面积同比（累计）, unit: "%", category: 宏观, description: 国家统计局全国房地产市场基本情况}
+  - {metric: city_lpr_5y, name_cn: 5年期以上LPR, unit: "%", category: 宏观, description: 中国人民银行贷款市场报价利率}
+  - {metric: city_lpr_1y, name_cn: 1年期LPR, unit: "%", category: 宏观, description: 中国人民银行贷款市场报价利率}
+  # ---------------- 分区 ----------------
+  - {metric: district_housing_area_wm, name_cn: 分区商品住房成交面积, unit: 万㎡, category: 需求, description: 各区当月商品住房成交面积}
+  - {metric: district_housing_units, name_cn: 分区商品住房成交套数, unit: 套, category: 需求, description: 各区当月商品住房成交套数}
+  - {metric: district_share_pct, name_cn: 分区成交面积份额, unit: "%", category: 需求, description: 各区成交面积 ÷ 全市成交面积}
+  - {metric: district_area_yoy, name_cn: 分区成交面积同比, unit: "%", category: 需求, description: 各区当月成交面积较上年同月增速}
+  - {metric: district_area_mom, name_cn: 分区成交面积环比, unit: "%", category: 需求, description: 各区当月成交面积较上月增速}
+  - {metric: district_avg_area, name_cn: 分区套均成交面积, unit: ㎡, category: 需求, description: 各区成交面积 ÷ 成交套数}

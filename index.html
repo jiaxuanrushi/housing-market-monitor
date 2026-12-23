@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>住宅市场监测与土地投资测算工具包｜Housing Market Monitor</title>
+<meta name="description" content="开源房地产研究工作台：公开数据采集→SQLite→SQL→Excel/Python 投资测算→城市监测评分卡→客户调研与竞品监测。配置驱动，可迁移到其他城市与地块。"/>
+<style>
+  :root{
+    --navy:#1F3864; --navy2:#16305c; --gold:#C9A227; --teal:#2E86AB; --green:#1f8a70;
+    --bg:#EEF1F6; --ink:#1f2a37; --muted:#66727f; --line:#dbe2ee; --card:#ffffff; --pale:#F5F7FA;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans CJK SC",Arial,sans-serif;
+       line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--navy);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:Consolas,"SF Mono",Menlo,monospace;font-size:.92em;background:#e9eef6;padding:1px 5px;border-radius:5px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  /* ---------- top nav ---------- */
+  .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--navy);font-size:15px;letter-spacing:.2px}
+  .brand .dot{width:10px;height:10px;border-radius:3px;background:var(--gold);display:inline-block}
+  .navlinks{display:flex;gap:18px;font-size:13.5px;flex-wrap:wrap}
+  .navlinks a{color:#45536a;font-weight:600}
+  .navlinks a:hover{color:var(--navy);text-decoration:none}
+  /* ---------- hero ---------- */
+  .hero-shell{padding:24px 20px 0}
+  .hero{max-width:1180px;margin:0 auto;border-radius:24px;overflow:hidden;position:relative;
+        background:linear-gradient(120deg,#132a52 0%,#1F3864 52%,#2E86AB 100%);color:#fff;
+        padding:46px 46px 42px;box-shadow:0 18px 50px rgba(22,48,92,.25)}
+  .hero:after{content:"";position:absolute;right:-90px;top:-110px;width:380px;height:380px;border-radius:50%;
+              background:rgba(201,162,39,.16);pointer-events:none}
+  .kicker{font-size:12.5px;letter-spacing:2.2px;color:#E8C869;font-weight:700;margin-bottom:14px}
+  .hero-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:34px;position:relative;z-index:1}
+  h1{font-size:42px;line-height:1.2;margin:0 0 12px;letter-spacing:.5px}
+  .sub{font-size:17px;color:#D7E2F2;margin:0 0 14px}
+  .hero p.lead{font-size:14.5px;color:#C9D6E8;max-width:660px;margin:0 0 22px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .btn{display:inline-block;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.15s;text-decoration:none}
+  .btn.gold{background:var(--gold);color:#1c2b45}
+  .btn.gold:hover{background:#d9b23c;text-decoration:none}
+  .btn.ghost{border:1px solid rgba(255,255,255,.45);color:#fff}
+  .btn.ghost:hover{background:rgba(255,255,255,.1);text-decoration:none}
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#E6EEF8}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:center}
+  .kpi{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;backdrop-filter:blur(2px)}
+  .kpi b{display:block;font-size:27px;line-height:1.12;color:#fff;letter-spacing:.3px}
+  .kpi span{display:block;font-size:12px;color:#C9D6E8;margin-top:4px}
+  /* ---------- sections ---------- */
+  section{padding:34px 0 6px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+  .sec-head .no{font-size:13px;font-weight:800;color:var(--gold);letter-spacing:1px}
+  h2{font-size:26px;margin:0;color:var(--navy);letter-spacing:.4px}
+  .lead{color:var(--muted);font-size:14.5px;margin:2px 0 18px}
+  /* pillars */
+  .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .pillar{background:var(--card);border-radius:14px;padding:18px 16px;border-left:4px solid var(--navy);
+          box-shadow:0 4px 16px rgba(31,56,100,.06)}
+  .pillar:nth-child(2){border-left-color:var(--gold)}
+  .pillar:nth-child(3){border-left-color:var(--teal)}
+  .pillar:nth-child(4){border-left-color:var(--green)}
+  .pillar h3{font-size:15.5px;margin:0 0 6px;color:var(--navy)}
+  .pillar p{font-size:12.8px;color:var(--muted);margin:0}
+  /* preview */
+  .preview{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  figure{margin:0;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(31,56,100,.07)}
+  figure img{display:block;width:100%;height:auto;background:#fff}
+  figcaption{padding:12px 16px 14px;font-size:13px;color:var(--muted)}
+  figcaption b{color:var(--navy);font-size:14px}
+  /* pipeline */
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+  .step{background:var(--card);border-radius:14px;padding:14px 14px 13px;box-shadow:0 4px 16px rgba(31,56,100,.06);position:relative}
+  .step .n{font-size:11.5px;font-weight:800;color:var(--gold);letter-spacing:1px}
+  .step h3{font-size:14.5px;margin:2px 0 4px;color:var(--navy)}
+  .step p{font-size:12.4px;color:var(--muted);margin:0}
+  /* modules */
+  .modules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .module{background:var(--card);border-radius:14px;padding:16px 16px 14px;box-shadow:0 4px 16px rgba(31,56,100,.06);
+          display:flex;flex-direction:column;min-height:150px}
+  .module h3{font-size:15px;margin:0 0 6px;color:var(--navy)}
+  .module p{font-size:12.8px;color:var(--muted);margin:0 0 10px;flex:1}
+  .module a{font-size:13px;font-weight:700}
+  /* run */
+  .run{background:var(--card);border-radius:16px;padding:20px 22px;box-shadow:0 4px 16px rgba(31,56,100,.07);display:grid;grid-template-columns:1.12fr .88fr;gap:22px}
+  pre{margin:0;background:#0f1b30;color:#e6edf7;border-radius:12px;padding:16px 16px;font-size:12.8px;line-height:1.75;overflow:auto;
+      font-family:Consolas,"SF Mono",Menlo,monospace}
+  pre .c{color:#8fa6c4}
+  .run ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
+  .run li{margin-bottom:6px}
+  /* reuse */
+  .reuse{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .reuse .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 4px 16px rgba(31,56,100,.06)}
+  .reuse h3{font-size:15px;margin:0 0 6px;color:var(--navy)}
+  .reuse p{font-size:12.9px;color:var(--muted);margin:0 0 8px}
+  .reuse code{font-size:11.8px}
+  /* notice */
+  .notice{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .note{background:#FFF7E0;border:1px solid #f0dfae;border-radius:12px;padding:12px 14px;font-size:12.6px;color:#7a5d14}
+  .note b{display:block;color:#5d4610;font-size:13px;margin-bottom:2px}
+  footer{margin-top:34px;background:var(--navy);color:#C9D6E8;font-size:12.8px;padding:26px 20px 30px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  footer a{color:#E8C869}
+  @media (max-width:1000px){
+    .hero-grid{grid-template-columns:1fr} .kpis{grid-template-columns:repeat(3,1fr)}
+    .pillars{grid-template-columns:repeat(2,1fr)} .flow{grid-template-columns:repeat(2,1fr)}
+    .modules,.reuse{grid-template-columns:1fr 1fr} .run{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .navlinks{display:none}
+    .hero{padding:30px 22px} h1{font-size:30px} .kpis{grid-template-columns:1fr 1fr}
+    .preview,.modules,.reuse,.notice{grid-template-columns:1fr}
+    .pillars,.flow{grid-template-columns:1fr} .wrap{padding:0 14px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>Housing Market Monitor</div>
+    <nav class="navlinks">
+      <a href="#features">功能</a>
+      <a href="#preview">输出</a>
+      <a href="#modules">模块</a>
+      <a href="#start">快速开始</a>
+      <a href="#reuse">迁移指南</a>
+      <a href="https://github.com/jiaxuanrushi/housing-market-monitor">GitHub</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero-shell">
+  <div class="hero">
+    <div class="kicker">OPEN-SOURCE REAL ESTATE RESEARCH TOOLKIT ｜ 2026</div>
+    <div class="hero-grid">
+      <div>
+        <h1>住宅市场监测与<br/>土地投资测算工具包</h1>
+        <div class="sub">公开数据 → SQLite → 指标评分卡 → 投资测算 → 报告</div>
+        <p class="lead">一套可直接运行、可替换城市配置的房地产研究工作台。内置武汉 35 个月住宅成交、344 宗土地成交与完整测算示例，同时把城市、区域、数据源与地块参数全部放进配置，方便迁移到其他城市与地块。</p>
+        <div class="btns">
+          <a class="btn gold" href="08_Report/武汉楼市月度监测看板_2026-11.html">打开月度监测看板 →</a>
+          <a class="btn ghost" href="08_Report/武汉房地产市场季度研判_2026Q4.pdf">季度研判 PDF</a>
+          <a class="btn ghost" href="https://github.com/jiaxuanrushi/housing-market-monitor">GitHub 源码</a>
+        </div>
+        <div class="tags">
+          <span class="tag">Python</span><span class="tag">SQLite / SQL</span><span class="tag">Excel 动态测算</span>
+          <span class="tag">配置驱动 ETL</span><span class="tag">16 区评分卡</span><span class="tag">PSM / 客户调研</span><span class="tag">竞品监测</span>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b>35 个月</b><span>住宅成交 · 16 区 · 544 条</span></div>
+        <div class="kpi"><b>344 宗</b><span>土地成交（含住宅 197 宗）</span></div>
+        <div class="kpi"><b>12 道</b><span>SQL 分析查询 · 可一键重跑</span></div>
+        <div class="kpi"><b>107 项</b><span>数据质量校验 · 16 区评分卡</span></div>
+        <div class="kpi"><b>4 宗</b><span>地块同引擎比选</span></div>
+        <div class="kpi"><b>9 表</b><span>Excel 动态现金流模型</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="features">
+    <div class="sec-head"><span class="no">01</span><h2>能做什么</h2></div>
+    <p class="lead">从原始公开数据到可交付的市场报告，全链路脚本与中间结果都在仓库里。</p>
+    <div class="pillars">
+      <div class="pillar"><h3>数据底座</h3><p>官方网页存档 → 清洗核验 → SQLite 数据库；Python 脚本负责采集、校验与建库，12 道 SQL 覆盖窗口函数、CTE、同比环比与土地住宅联动。</p></div>
+      <div class="pillar"><h3>投资测算</h3><p>9 表联动 Excel 模型 + Python 参数化引擎；三情景现金流、“追加资本金”机制、二维敏感性与多地块同口径比选。</p></div>
+      <div class="pillar"><h3>城市监测</h3><p>配置驱动 ETL → 数仓 → 指标长表 → 16 区健康度评分卡 → 宏观联动（事件研究、相关/滞后、OLS、情景）→ 月度看板与季度研判。</p></div>
+      <div class="pillar"><h3>客户与竞品</h3><p>问卷 + PSM 价格敏感度 + 深访工具包（演示数据）；7 表竞品动态监测库 + 5 类可复用报告模板。</p></div>
+    </div>
+  </section>
+
+  <section id="preview">
+    <div class="sec-head"><span class="no">02</span><h2>输出预览</h2></div>
+    <p class="lead">每张图都对应仓库里可复算的脚本与数据。</p>
+    <div class="preview">
+      <figure>
+        <img src="10_City_Monitor/output/charts/scorecard.png" alt="武汉 16 区楼市健康度评分卡" loading="lazy"/>
+        <figcaption><b>16 区楼市健康度评分卡</b>：需求规模 20%、需求动能 25%、份额变化 10%、土地热度 20%、供应健康度 15%、改善度 10%；红黄绿灯分区输出。</figcaption>
+      </figure>
+      <figure>
+        <img src="10_City_Monitor/output/charts/plot_compare.png" alt="四宗光谷地块拿地比选" loading="lazy"/>
+        <figcaption><b>四宗地块拿地比选</b>：同一引擎、同一套假设口径下的净利率与 IRR；新增地块只需增加一份 YAML 参数卡。</figcaption>
+      </figure>
+      <figure>
+        <img src="10_City_Monitor/output/charts/opportunity_map.png" alt="16 区拿地机会地图" loading="lazy"/>
+        <figcaption><b>16 区拿地机会地图</b>：把需求动能、潜在供应、土地热度等维度合成区域机会视图，辅助筛选重点板块。</figcaption>
+      </figure>
+      <figure>
+        <img src="10_City_Monitor/output/charts/d3_macro_link.png" alt="宏观与住宅成交联动" loading="lazy"/>
+        <figcaption><b>宏观联动</b>：70 城房价指数、全国销售、LPR 与武汉成交进入同一指标长表，支持相关、滞后与回归分析。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="modules">
+    <div class="sec-head"><span class="no">03</span><h2>五个处理阶段</h2></div>
+    <p class="lead">数据层 → 数仓层 → 指标层 → 模型层 → 报告层，每一层都有独立脚本与可检查的中间产物。</p>
+    <div class="flow">
+      <div class="step"><div class="n">STEP 01</div><h3>采集与存档</h3><p>原网页快照、来源清单、解析中间表；离线重跑不依赖网络。</p></div>
+      <div class="step"><div class="n">STEP 02</div><h3>清洗与建库</h3><p>清洗核验、SQLite 事实表与视图；数据契约自动校验。</p></div>
+      <div class="step"><div class="n">STEP 03</div><h3>指标与评分</h3><p>全市/分区月度指标、16 区评分卡、宏观联动与情景。</p></div>
+      <div class="step"><div class="n">STEP 04</div><h3>投资测算</h3><p>Excel 动态模型 + Python 引擎；多地块同口径比选。</p></div>
+      <div class="step"><div class="n">STEP 05</div><h3>报告与模板</h3><p>看板 HTML、季度与专题 PPT/PDF、周报/月报模板。</p></div>
+    </div>
+    <div class="modules">
+      <div class="module"><h3>10_City_Monitor 城市监测体系</h3><p>可迁移的城市级监测框架：配置层、ETL、数仓、指标、模型与报告六层结构，换城市主要改配置。</p><a href="10_City_Monitor/README.md">查看模块说明 →</a></div>
+      <div class="module"><h3>06_Financial_Model 动态测算模型</h3><p>091 号地块示例：9 个 sheet 公式联动，含基准/现房/回款延迟三情景与追加资本金机制。</p><a href="06_Financial_Model/武汉光谷091地块投资动态测算模型.xlsx">下载 Excel 模型 →</a></div>
+      <div class="module"><h3>11_Customer_Research 客户调研工具包</h3><p>问卷、PSM 价格敏感度、要素重要性与深访执行包；内置 120 份<b>演示数据</b>，替换真实数据即可重跑。</p><a href="11_Customer_Research/README.md">查看模块说明 →</a></div>
+      <div class="module"><h3>12_Competitor_Monitor 竞品监测库</h3><p>7 表标准化工作簿 + 采集 SOP，覆盖 12 个竞品项目，支持按月滚动更新价格与销售动态。</p><a href="12_Competitor_Monitor/竞品动态监测库.xlsx">下载工作簿 →</a></div>
+      <div class="module"><h3>13_Report_Templates 报告模板库</h3><p>周报、竞品月报、地块速研、踩盘记录、客户需求简报 5 类可复用模板与公开数据样例。</p><a href="13_Report_Templates/README.md">查看模板 →</a></div>
+      <div class="module"><h3>05_SQL 商业分析查询</h3><p>12 道查询覆盖区域排名、市场份额、同比环比、溢价占比、房企拿地排名与土地住宅联动。</p><a href="05_SQL/SQL分析结果.md">查看分析结果 →</a></div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="sec-head"><span class="no">04</span><h2>快速开始</h2></div>
+    <p class="lead">需要 Python 3.10+；重出 PDF/动态 Excel 需本机安装 LibreOffice。离线流程约 1—2 分钟。</p>
+    <div class="run">
+      <pre><span class="c"># 1) 安装依赖</span>
+pip install -r requirements.txt
+
+<span class="c"># 2) 12 道 SQL 全部重跑</span>
+cd 05_SQL &amp;&amp; python run_all_queries.py
+
+<span class="c"># 3) 城市监测全流程（数仓 → 指标 → 评分卡 → 宏观 → DQ → 比选 → 看板 → 季报）</span>
+cd ../10_City_Monitor &amp;&amp; python run_all.py --skip-ppt
+
+<span class="c"># 4) 091 号地块专题：清洗 → 分析 → Excel → PPT（可选）</span>
+cd ../04_Python &amp;&amp; python main.py --skip-collect
+
+<span class="c"># 5) 重建竞品监测工作簿</span>
+cd ../12_Competitor_Monitor &amp;&amp; python scripts/build_competitor_monitor.py</pre>
+      <ul>
+        <li><b>离线优先</b>：原始网页已存档在 <code>01_Raw_Data/</code>，<code>--skip-collect</code> 即可完整重跑。</li>
+        <li><b>联网更新</b>：<code>python run_all.py --online</code> 先更新宏观数据与住宅月报增量，再跑全流程。</li>
+        <li><b>自动检查</b>：<code>.github/workflows/smoke.yml</code> 在每次 push 时自动跑 12 道 SQL、城市监测离线流程与竞品工作簿重建，并上传结果。</li>
+        <li><b>更多文档</b>：<a href="README.md">README</a>｜<a href="09_Documentation/研究方法说明.md">研究方法</a>｜<a href="CHANGELOG.md">更新日志</a>｜<a href="ROADMAP.md">路线图</a>。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="reuse">
+    <div class="sec-head"><span class="no">05</span><h2>复用到其他城市与地块</h2></div>
+    <p class="lead">城市、区域、数据源、地块参数全部配置化；不需要改分析代码。</p>
+    <div class="reuse">
+      <div class="card"><h3>换城市</h3><p>修改 <code>config/sources.yaml</code>、<code>dim_region.csv</code>、<code>dq_rules.yaml</code>：城市信息、数据源 URL、区县维度与数据契约都在配置层。</p><a href="09_Documentation/迁移到其他城市指南.md">阅读迁移指南 →</a></div>
+      <div class="card"><h3>换地块</h3><p>复制 <code>config/projects/P2026_091.yaml</code>，改土地面积、建面、成交价、产品与成本假设，运行 <code>python models/compare_plots.py</code>。</p><a href="10_City_Monitor/config/projects/P2026_091.yaml">查看参数卡示例 →</a></div>
+      <div class="card"><h3>换调研对象</h3><p>替换问卷与竞品名单；把真实问卷导出为 <code>data/survey_responses.csv</code>（<code>is_demo=0</code>）后重跑脚本即可生成正式报告。</p><a href="11_Customer_Research/README.md">查看客户研究说明 →</a></div>
+    </div>
+  </section>
+
+  <section id="notice">
+    <div class="sec-head"><span class="no">06</span><h2>边界与声明</h2></div>
+    <div class="notice">
+      <div class="note"><b>演示数据标注</b><code>11_Customer_Research</code> 的 120 份问卷均为模拟数据（<code>is_demo=1</code>），仅用于验证“问卷 → PSM → 报告”的方法链路，不代表真实调查结果。</div>
+      <div class="note"><b>公开信息与假设</b>竞品库只汇总公开报价与公开点评；地块测算中的售价、建安、税费、去化节奏为可研假设，需以实际调研校准。132 号地块速研为成交后复盘。</div>
+      <div class="note"><b>不构成投资建议</b>本仓库用于研究方法展示与工具复用；市场有风险，任何决策需结合真实项目条件独立判断。</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <b style="color:#fff">住宅市场监测与土地投资测算工具包</b><br/>
+      开源房地产研究工具｜2026｜代码 MIT · 报告/图表 CC BY-NC 4.0
+    </div>
+    <div>
+      <a href="README.md">项目说明</a>｜<a href="CONTRIBUTING.md">贡献指南</a>｜<a href="CHANGELOG.md">更新日志</a>｜<a href="LICENSE">许可</a><br/>
+      数据快照截至 2026-11 · 所有指标与口径可在脚本中复核
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
